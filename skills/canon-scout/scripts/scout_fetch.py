@@ -493,6 +493,34 @@ def fetch_github(repo: str, timeout: int) -> dict[str, Any]:
     }
 
 
+# OSV ecosystem -> deps.dev system, used to confirm that a package exists.
+OSV_TO_DEPS_DEV = {
+    "npm": "npm",
+    "PyPI": "pypi",
+    "crates.io": "cargo",
+    "Go": "go",
+    "Maven": "maven",
+    "NuGet": "nuget",
+    "RubyGems": "rubygems",
+}
+
+
+def package_missing_reason(osv_eco: str, package: str, timeout: int) -> str | None:
+    """Return None if the package is known to exist, else why that is not confirmed."""
+    if osv_eco in OSV_TO_DEPS_DEV:
+        encoded = urllib.parse.quote(package, safe="")
+        url = f"https://api.deps.dev/v3/systems/{OSV_TO_DEPS_DEV[osv_eco]}/packages/{encoded}"
+    elif osv_eco == "Packagist":
+        url = f"https://repo.packagist.org/p2/{urllib.parse.quote(package, safe='/')}.json"
+    else:
+        return f"no package-existence check is available for ecosystem '{osv_eco}'"
+
+    _, err = http_json(url, timeout=timeout)
+    if err and err.startswith("HTTP 404"):
+        return f"package not found ({err}); check the spelling"
+    return err
+
+
 def fetch_osv(ecosystem: str, package: str, version: str | None, timeout: int) -> dict[str, Any]:
     eco_map = {
         "npm": "npm",
@@ -521,6 +549,17 @@ def fetch_osv(ecosystem: str, package: str, version: str | None, timeout: int) -
 
     vulns = data.get("vulns") or []
     target = f"{osv_eco}:{package}" + (f"@{version}" if version else "")
+    if not vulns:
+        # OSV answers "no advisories" for names it has never heard of, so a typo would
+        # read as a clean bill of health.
+        reason = package_missing_reason(osv_eco, package, timeout)
+        if reason:
+            return make_unverified(
+                f"OSV advisories for {target}",
+                url,
+                "Tier 1",
+                f"OSV returned 0 advisories, but the package could not be confirmed to exist: {reason}",
+            )
     vuln_ids = [
         {
             "id": v.get("id"),
