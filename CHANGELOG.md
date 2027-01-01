@@ -10,6 +10,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 - **False "0 advisories" for unknown packages (`scout_fetch.py osv`):** OSV returns an empty result for package names it does not know, so a typo was reported as `0` advisories with `status: verified`. A zero result is now confirmed against deps.dev (or Packagist) first and is reported as `unverified` with exit code `1` if the package cannot be found.
+- **False "0 advisories" for versions that do not exist (`scout_fetch.py osv`):** `osv npm lodash 99.0.0` was still reported as a verified `0`. A zero result for a version is now checked against the version list from the same deps.dev (or Packagist) lookup and is reported as `unverified` with exit code `1` if the version is not listed. Equivalent spellings still match, such as `v1.6.0` and `1.6.0` for Go or `3.2` and `3.2.0` for PyPI.
 
 ## [0.1.1] - 2027-01-01
 
