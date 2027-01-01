@@ -1,6 +1,6 @@
 {
   "name": "canon-scout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Canonical-first live research fetcher for coding agents — routes lookups to official registries, APIs, and curated community sources with timestamped proof, sunset guards, and context isolation.",
   "author": {
     "name": "Istiak Ahamed",

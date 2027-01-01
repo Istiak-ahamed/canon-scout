@@ -6,6 +6,13 @@ deprecated/sunset ledger are tracked here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2027-01-01
+
+### Fixed
+- **CLI flag placement (`scout_fetch.py`):** Support `--format` and `--timeout` both **before** and **after** subcommands (matching `README.md` / `SKILL.md` examples) via shared parent parsers using `default=argparse.SUPPRESS` on subparsers so root flags are never overwritten (PR #1 by [@bhaweshtibrewal](https://github.com/bhaweshtibrewal) + follow-up edge-case fix).
+- **Strict `github <owner/repo>` validation (`scout_fetch.py`):** Reject path-injection-shaped inputs (e.g., `facebook/react/issues`, `../users/octocat`) and bare `.` / `..` segments while allowing valid dotted repo names like `zeit/next.js` (PR #1 by [@bhaweshtibrewal](https://github.com/bhaweshtibrewal) + dot-segment guard).
+- **Fail-closed exit code (`scout_fetch.py`):** Exit `1` on failed primary lookups (`lookup_failed: true`) so scripts and CI never treat 404/timeout/unverified responses as success (PR #1 by [@bhaweshtibrewal](https://github.com/bhaweshtibrewal)).
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

@@ -11,7 +11,7 @@
       "name": "canon-scout",
       "source": "./",
       "description": "Canonical-first live research fetcher for coding agents — routes lookups to official registries, APIs, and curated community sources with timestamped proof, sunset guards, and context isolation.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "productivity",
       "keywords": [
         "agent-skills",

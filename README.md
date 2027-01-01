@@ -178,6 +178,17 @@ After installing, paste either prompt into Claude Code, Codex CLI, or Antigravit
 
 ---
 
+## Contributors
+
+Thanks to everyone helping keep `canon-scout` accurate and up to date:
+
+- [@istiak-ahamed](https://github.com/istiak-ahamed) — Creator & maintainer
+- [@bhaweshtibrewal](https://github.com/bhaweshtibrewal) — CLI robustness fixes (`scout_fetch.py`, PR #1)
+
+See [CONTRIBUTORS.md](./CONTRIBUTORS.md) and [CONTRIBUTING.md](./CONTRIBUTING.md) to add a source or flag a dead API.
+
+---
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).

@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-USER_AGENT = "canon-scout/0.1.0 (+https://github.com/istiak-ahamed/canon-scout)"
+USER_AGENT = "canon-scout/0.1.1 (+https://github.com/istiak-ahamed/canon-scout)"
 GITHUB_API_VERSION = "2026-03-10"
 DEFAULT_TIMEOUT = 12
 
@@ -427,6 +427,13 @@ def fetch_github(repo: str, timeout: int) -> dict[str, Any]:
         )
 
     owner, name = repo.split("/", 1)
+    if owner in {".", ".."} or name in {".", ".."}:
+        return make_unverified(
+            f"GitHub repo {repo}",
+            "https://api.github.com",
+            "Tier 1",
+            "Expected <owner>/<repo> ('.' and '..' path segments are not allowed)",
+        )
     repo_url = f"https://api.github.com/repos/{urllib.parse.quote(owner)}/{urllib.parse.quote(name)}"
     rel_url = f"{repo_url}/releases/latest"
     now = utc_now_iso()
@@ -718,11 +725,15 @@ def render_markdown(result: dict[str, Any]) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    # Shared options live on a parent parser so `--format`/`--timeout` work both
-    # before AND after the subcommand (the README examples put them after).
+    # Shared options live on parent parsers so `--format`/`--timeout` work both
+    # before AND after the subcommand without subparser defaults overwriting root flags.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--format", choices=["json", "markdown"], default="json", help="Output format")
     common.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="HTTP timeout in seconds")
+
+    common_sub = argparse.ArgumentParser(add_help=False)
+    common_sub.add_argument("--format", choices=["json", "markdown"], default=argparse.SUPPRESS, help="Output format")
+    common_sub.add_argument("--timeout", type=int, default=argparse.SUPPRESS, help="HTTP timeout in seconds")
 
     parser = argparse.ArgumentParser(
         prog="scout_fetch.py",
@@ -731,7 +742,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     sub = parser.add_subparsers(dest="command", required=True)
-    sp = lambda *a, **k: sub.add_parser(*a, parents=[common], **k)
+    sp = lambda *a, **k: sub.add_parser(*a, parents=[common_sub], **k)
 
     p_npm = sp("npm", help="Query npm registry + weekly downloads")
     p_npm.add_argument("package", help="npm package name (e.g. react, @modelcontextprotocol/sdk)")
