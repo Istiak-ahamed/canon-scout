@@ -1,0 +1,26 @@
+{
+  "name": "canon-scout",
+  "version": "0.1.0",
+  "description": "Canonical-first live research fetcher for coding agents — routes lookups to official registries, APIs, and curated community sources with timestamped proof, sunset guards, and context isolation.",
+  "author": {
+    "name": "Istiak Ahamed",
+    "url": "https://github.com/istiak-ahamed"
+  },
+  "homepage": "https://github.com/istiak-ahamed/canon-scout",
+  "repository": "https://github.com/istiak-ahamed/canon-scout",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "research",
+    "verification",
+    "registries",
+    "mcp",
+    "npm",
+    "pypi",
+    "osv",
+    "security",
+    "claude-code",
+    "codex",
+    "antigravity"
+  ]
+}

@@ -1,0 +1,32 @@
+name: Report a Dead or Sunset Source
+description: Flag an API, registry, or directory that shut down, archived, or went stale
+labels: ["sunset"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Affected Source / Endpoint
+      placeholder: e.g., ossinsight.io
+    validations:
+      required: true
+  - type: input
+    id: status
+    attributes:
+      label: Status & Date
+      placeholder: e.g., Shut down (2026-12) / Archived / Submissions paused
+    validations:
+      required: true
+  - type: input
+    id: replacement
+    attributes:
+      label: Recommended Replacement
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof Link (Announcement, 404/410, or Deprecation Notice)
+      placeholder: https://...
+    validations:
+      required: true

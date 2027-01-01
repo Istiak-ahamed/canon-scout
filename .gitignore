@@ -1,0 +1,16 @@
+# Local user source overlay (keeps cloned/deployed repos clean & private-safe)
+skills/canon-scout/references/sources.local.md
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,25 @@
+{
+  "name": "canon-scout",
+  "owner": {
+    "name": "Istiak Ahamed"
+  },
+  "metadata": {
+    "description": "Canonical-first live research fetcher and curated source registry for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "canon-scout",
+      "source": "./",
+      "description": "Canonical-first live research fetcher for coding agents — routes lookups to official registries, APIs, and curated community sources with timestamped proof, sunset guards, and context isolation.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": [
+        "agent-skills",
+        "research",
+        "verification",
+        "mcp",
+        "security"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+name: Suggest a Canonical Source
+description: Propose a high-signal API, registry, or official directory for references/sources.md
+labels: ["sources"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic Category
+      placeholder: e.g., Packages & SDKs, Security & EOL, AI Benchmarks, Hackathons
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: Canonical Domain or API Endpoint
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: auth
+    attributes:
+      label: Auth Required
+      placeholder: None / Optional token / API key
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Best For & Proof of Reliability
+      placeholder: What canonical facts does it return, and why does it beat generic search?
+    validations:
+      required: true
