@@ -1,11 +1,20 @@
+<div align="center">
+
+<img src="./assets/banner.svg" width="100%" alt="canon-scout: live answers from official registries, each with a source and a verified status" />
+
 # canon-scout
 
-> **Stop letting your coding agent cite dead APIs and 2025 package versions.**
-> `canon-scout` routes every research lookup to canonical registries, official APIs, and vetted community sources—enforcing timestamped proof, sunset guards, and context-isolated briefs across **Claude Code**, **OpenAI Codex CLI**, and **Antigravity (AGY)**.
+**Stop letting your coding agent cite dead APIs and 2025 package versions.**
+
+**[Install](#one-command-installs)** · **[See the output](#10-second-proof-without-vs-with-canon-scout)** · **[Sources](./skills/canon-scout/references/sources.md)** · **[Security](#trust-permissions--security-model)** · **[Contributing](./CONTRIBUTING.md)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Standard: Agent Skills](https://img.shields.io/badge/Standard-agentskills.io-green.svg)](https://agentskills.io)
 [![Zero Dependencies](https://img.shields.io/badge/CLI%20Helper-Zero%20Dependencies%20Python%203-brightgreen.svg)](./skills/canon-scout/scripts/scout_fetch.py)
+
+</div>
+
+`canon-scout` routes every research lookup to canonical registries, official APIs, and vetted community sources—enforcing timestamped proof, sunset guards, and context-isolated briefs across **Claude Code**, **OpenAI Codex CLI**, and **Antigravity (AGY)**.
 
 ---
 
@@ -24,7 +33,9 @@ git clone https://github.com/istiak-ahamed/canon-scout.git && cd canon-scout
 ./install.sh --claude --local --with-agent
 ```
 
-### OpenAI Codex CLI
+<details>
+<summary><b>OpenAI Codex CLI</b></summary>
+
 ```bash
 # Option A: One-command install via skills CLI
 npx skills add istiak-ahamed/canon-scout --agent codex
@@ -35,18 +46,41 @@ git clone https://github.com/istiak-ahamed/canon-scout.git && cd canon-scout
 ```
 *(Codex note: `openai/skills` was archived in Dec 2026 in favor of OpenAI Plugins; use `npx skills add`, `$skill-installer` with this GitHub URL, or `./install.sh --codex`.)*
 
-### Antigravity (AGY) / OpenCode
+</details>
+
+<details>
+<summary><b>Antigravity (AGY) / OpenCode</b></summary>
+
 ```bash
 # Clone & link into .agent/skills/canon-scout (or ~/.gemini/config/skills/canon-scout with --global)
 git clone https://github.com/istiak-ahamed/canon-scout.git && cd canon-scout
 ./install.sh --agy --local
 ```
 
-### Windows (PowerShell 5.1+ / All Three Agents at Once)
+</details>
+
+<details>
+<summary><b>Windows (PowerShell 5.1+ / All Three Agents at Once)</b></summary>
+
 ```powershell
 git clone https://github.com/istiak-ahamed/canon-scout.git; cd canon-scout
 .\install.ps1 -All -Local -WithAgent
 ```
+
+</details>
+
+---
+
+## 30-Second Smoke Test
+
+After installing, paste either prompt into Claude Code, Codex CLI, or Antigravity:
+
+1. **Live Tier 1 Registry + Advisory Check:**
+   > *"Use canon-scout to fetch the live npm version, weekly downloads, and OSV advisories for `zod`, plus check whether `ossinsight.io` is still valid for tracking its GitHub star velocity. Return a compact Markdown brief."*
+   - **Expected:** Runs `scout_fetch.py` / live npm + OSV endpoints, timestamps UTC `fetched_at`, and flags `ossinsight.io` as **sunset (Dec 2026)** with active replacements (`trendshift.io`, `star-history.com`, `api.github.com`).
+2. **Strict JSON Sub-Agent Output + Freshness Check:**
+   > *"Use canon-scout in strict JSON mode to verify the latest PyPI version of `pydantic`, its Python version requirement, and the current EOL dates for Python 3.11 and 3.12."*
+   - **Expected:** Returns valid JSON matching `references/schemas.md` with `Tier 1` URLs (`pypi.org/pypi/pydantic/json` and `endoflife.date/python`), UTC timestamps, and zero raw HTML dumps.
 
 ---
 
@@ -59,40 +93,16 @@ git clone https://github.com/istiak-ahamed/canon-scout.git; cd canon-scout
 | Dumps 15,000 tokens of raw HTML navbars & cookie banners into your main context | Isolates fetching in a sub-agent and returns a 10-line table or strict JSON |
 | Silently fabricates dates or picks one source when two docs disagree | Forces `source_url`, `tier`, `fetched_at`, `published_or_updated`, and `status: verified \| stale \| unverified \| conflict` |
 
-**Example output returned to your main agent:**
+**What your agent gets back**, from `scout_fetch.py npm react --format markdown` on 1 Jan 2027 (one row left out for length):
 
-```markdown
-## Research Brief: Verify `@modelcontextprotocol/sdk` & OSV advisories
-
-**Verdict:** Latest npm release verified live; 0 unpatched OSV advisories on the latest tag.
-**Fetched (UTC):** `2027-01-01T14:30:00Z`
+**Verdict:** react@19.3.1 (published 2026-10-14)  
+**Fetched (UTC):** `2027-01-01T17:32:10Z`
 
 | Claim | Value | Tier | Source | Published / Updated | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Latest npm version | `1.x.y` | Tier 1 | [registry.npmjs.org](https://registry.npmjs.org/@modelcontextprotocol/sdk) | 2026-12-18 | `verified` |
-| Weekly npm downloads | `1,420,000+` | Tier 1 | [api.npmjs.org](https://api.npmjs.org/downloads/point/last-week/@modelcontextprotocol/sdk) | 2026-12-31 | `verified` |
-| Active OSV advisories | `0` | Tier 1 | [osv.dev](https://osv.dev) | 2027-01-01 | `verified` |
-| Smithery hosted proxy config | Sunset (Oct 2026) | Tier 2 | [sources.md](./skills/canon-scout/references/sources.md#deprecated--sunset) | 2026-10-01 | `stale` |
-```
-
----
-
-## Topic-Routed Source Matrix (10 Domains, 90+ Verified Sources)
-
-Every lookup routes to the highest-authority tier first before touching generic web search. Browse the full curated registry in [`skills/canon-scout/references/sources.md`](./skills/canon-scout/references/sources.md):
-
-1. **MCP Servers, Agent Skills & Tooling** — Official MCP Registry, MCP Spec, GitHub MCP Registry, Glama, Docker MCP Catalog, `agentskills.io`, `skills.sh`
-2. **GitHub Repos & Open-Source Momentum** — GitHub REST/GraphQL APIs, Releases Atom feeds, Trendshift, Star History, OpenSSF Scorecard, Sourcegraph
-3. **Packages, SDKs & Registries (Multi-Language)** — npm, deps.dev v3, PyPI, pypistats, crates.io, Go Module Proxy, Bundlephobia, Maven Central, RubyGems, NuGet, Packagist, Homebrew, Docker Hub
-4. **AI Models, APIs, Pricing & Benchmarks** — Artificial Analysis, Arena (`arena.ai`), OpenRouter API, Hugging Face Hub, LiveBench, SWE-bench, official Gemini/Anthropic/OpenAI docs
-5. **Security, Vulnerabilities & EOL** — OSV API, GitHub Advisory DB, CISA KEV JSON, NVD v2, FIRST EPSS, `endoflife.date`, RustSec, PyPA, Socket.dev
-6. **Web Standards, Runtimes & Framework Docs** — MDN, Can I Use, W3C, WHATWG, IETF RFCs, TC39, Node.js Release Index, Python PEPs, Context7 MCP
-7. **Cloud, Infrastructure & Service Status** — Cloudflare, Vercel, Supabase, AWS, GCP, PostgreSQL, Kubernetes, CNCF, GitHub/Cloudflare Status APIs
-8. **Developer Launches & Community Pulse *(Tier 4)*** — Hacker News (Algolia API), Product Hunt, DevHunt, curated builder subreddits, DEV (Forem API), Lobsters
-9. **Competitions, Hackathons & Bounties** — Devpost, DoraHacks, Kaggle, DrivenData, Unstop, MLH, Algora, ETHGlobal
-10. **Research Papers & Open Datasets** — arXiv API, Semantic Scholar, OpenAlex, Crossref, Hugging Face Datasets, Zenodo
-
-> **Missing a canonical source or spotted a dead API?** Open a 3-line PR against [`skills/canon-scout/references/sources.md`](./skills/canon-scout/references/sources.md#missing-a-source-or-found-a-dead-api-open-a-pr)!
+| Latest npm version of react | `19.3.1` | Tier 1 | [link](https://registry.npmjs.org/react) | 2026-10-14 | `verified` |
+| npm license for react@19.3.1 | `MIT` | Tier 1 | [link](https://registry.npmjs.org/react) | 2026-10-14 | `verified` |
+| Weekly npm downloads for react | `275184621` | Tier 1 | [link](https://api.npmjs.org/downloads/point/last-week/react) | 2026-12-31 | `verified` |
 
 ---
 
@@ -111,6 +121,30 @@ python3 skills/canon-scout/scripts/scout_fetch.py eol python
 python3 skills/canon-scout/scripts/scout_fetch.py mcp github
 python3 skills/canon-scout/scripts/scout_fetch.py hn "mcp registry"
 ```
+
+---
+
+## Topic-Routed Source Matrix (10 Domains, 90+ Verified Sources)
+
+Every lookup routes to the highest-authority tier first before touching generic web search. Browse the full curated registry in [`skills/canon-scout/references/sources.md`](./skills/canon-scout/references/sources.md):
+
+<details>
+<summary>All 10 domains</summary>
+
+1. **MCP Servers, Agent Skills & Tooling** — Official MCP Registry, MCP Spec, GitHub MCP Registry, Glama, Docker MCP Catalog, `agentskills.io`, `skills.sh`
+2. **GitHub Repos & Open-Source Momentum** — GitHub REST/GraphQL APIs, Releases Atom feeds, Trendshift, Star History, OpenSSF Scorecard, Sourcegraph
+3. **Packages, SDKs & Registries (Multi-Language)** — npm, deps.dev v3, PyPI, pypistats, crates.io, Go Module Proxy, Bundlephobia, Maven Central, RubyGems, NuGet, Packagist, Homebrew, Docker Hub
+4. **AI Models, APIs, Pricing & Benchmarks** — Artificial Analysis, Arena (`arena.ai`), OpenRouter API, Hugging Face Hub, LiveBench, SWE-bench, official Gemini/Anthropic/OpenAI docs
+5. **Security, Vulnerabilities & EOL** — OSV API, GitHub Advisory DB, CISA KEV JSON, NVD v2, FIRST EPSS, `endoflife.date`, RustSec, PyPA, Socket.dev
+6. **Web Standards, Runtimes & Framework Docs** — MDN, Can I Use, W3C, WHATWG, IETF RFCs, TC39, Node.js Release Index, Python PEPs, Context7 MCP
+7. **Cloud, Infrastructure & Service Status** — Cloudflare, Vercel, Supabase, AWS, GCP, PostgreSQL, Kubernetes, CNCF, GitHub/Cloudflare Status APIs
+8. **Developer Launches & Community Pulse *(Tier 4)*** — Hacker News (Algolia API), Product Hunt, DevHunt, curated builder subreddits, DEV (Forem API), Lobsters
+9. **Competitions, Hackathons & Bounties** — Devpost, DoraHacks, Kaggle, DrivenData, Unstop, MLH, Algora, ETHGlobal
+10. **Research Papers & Open Datasets** — arXiv API, Semantic Scholar, OpenAlex, Crossref, Hugging Face Datasets, Zenodo
+
+</details>
+
+> **Missing a canonical source or spotted a dead API?** Open a 3-line PR against [`skills/canon-scout/references/sources.md`](./skills/canon-scout/references/sources.md#missing-a-source-or-found-a-dead-api-open-a-pr)!
 
 ---
 
@@ -135,6 +169,9 @@ See [`skills/canon-scout/references/security.md`](./skills/canon-scout/reference
 ---
 
 ## Repository Architecture (Single Source of Truth)
+
+<details>
+<summary>File tree</summary>
 
 ```text
 canon-scout/
@@ -163,18 +200,7 @@ canon-scout/
 └── LICENSE                            # MIT License
 ```
 
----
-
-## 30-Second Smoke Test
-
-After installing, paste either prompt into Claude Code, Codex CLI, or Antigravity:
-
-1. **Live Tier 1 Registry + Advisory Check:**
-   > *"Use canon-scout to fetch the live npm version, weekly downloads, and OSV advisories for `zod`, plus check whether `ossinsight.io` is still valid for tracking its GitHub star velocity. Return a compact Markdown brief."*
-   - **Expected:** Runs `scout_fetch.py` / live npm + OSV endpoints, timestamps UTC `fetched_at`, and flags `ossinsight.io` as **sunset (Dec 2026)** with active replacements (`trendshift.io`, `star-history.com`, `api.github.com`).
-2. **Strict JSON Sub-Agent Output + Freshness Check:**
-   > *"Use canon-scout in strict JSON mode to verify the latest PyPI version of `pydantic`, its Python version requirement, and the current EOL dates for Python 3.11 and 3.12."*
-   - **Expected:** Returns valid JSON matching `references/schemas.md` with `Tier 1` URLs (`pypi.org/pypi/pydantic/json` and `endoflife.date/python`), UTC timestamps, and zero raw HTML dumps.
+</details>
 
 ---
 
