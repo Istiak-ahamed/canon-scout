@@ -136,6 +136,7 @@ def make_unverified(query: str, source_url: str, tier: str, reason: str) -> dict
         "conflicts": [],
         "sunset_warnings": [],
         "unverified_reasons": [reason],
+        "lookup_failed": True,
     }
 
 
@@ -417,8 +418,13 @@ def fetch_deps(ecosystem: str, package: str, timeout: int) -> dict[str, Any]:
 
 
 def fetch_github(repo: str, timeout: int) -> dict[str, Any]:
-    if "/" not in repo:
-        return make_unverified(f"GitHub repo {repo}", "https://api.github.com", "Tier 1", "Expected <owner>/<repo>")
+    if not re.match(r"^[\w.-]+/[\w.-]+$", repo):
+        return make_unverified(
+            f"GitHub repo {repo}",
+            "https://api.github.com",
+            "Tier 1",
+            "Expected <owner>/<repo> (letters, digits, '.', '-', '_' only)",
+        )
 
     owner, name = repo.split("/", 1)
     repo_url = f"https://api.github.com/repos/{urllib.parse.quote(owner)}/{urllib.parse.quote(name)}"
@@ -712,43 +718,49 @@ def render_markdown(result: dict[str, Any]) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    # Shared options live on a parent parser so `--format`/`--timeout` work both
+    # before AND after the subcommand (the README examples put them after).
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--format", choices=["json", "markdown"], default="json", help="Output format")
+    common.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="HTTP timeout in seconds")
+
     parser = argparse.ArgumentParser(
         prog="scout_fetch.py",
         description="Zero-dependency Tier 1 registry & API fetcher for canon-scout.",
+        parents=[common],
     )
-    parser.add_argument("--format", choices=["json", "markdown"], default="json", help="Output format")
-    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="HTTP timeout in seconds")
 
     sub = parser.add_subparsers(dest="command", required=True)
+    sp = lambda *a, **k: sub.add_parser(*a, parents=[common], **k)
 
-    p_npm = sub.add_parser("npm", help="Query npm registry + weekly downloads")
+    p_npm = sp("npm", help="Query npm registry + weekly downloads")
     p_npm.add_argument("package", help="npm package name (e.g. react, @modelcontextprotocol/sdk)")
 
-    p_pypi = sub.add_parser("pypi", help="Query PyPI JSON API")
+    p_pypi = sp("pypi", help="Query PyPI JSON API")
     p_pypi.add_argument("package", help="PyPI package name (e.g. pydantic)")
 
-    p_crates = sub.add_parser("crates", help="Query crates.io API")
+    p_crates = sp("crates", help="Query crates.io API")
     p_crates.add_argument("crate", help="Rust crate name (e.g. tokio)")
 
-    p_deps = sub.add_parser("deps", help="Query deps.dev v3 API")
+    p_deps = sp("deps", help="Query deps.dev v3 API")
     p_deps.add_argument("ecosystem", help="Ecosystem: npm, pypi, cargo, go, maven, nuget")
     p_deps.add_argument("package", help="Package name")
 
-    p_gh = sub.add_parser("github", help="Query GitHub REST API (repo + latest release)")
+    p_gh = sp("github", help="Query GitHub REST API (repo + latest release)")
     p_gh.add_argument("repo", help="Repository as <owner>/<repo>")
 
-    p_osv = sub.add_parser("osv", help="Query OSV vulnerability database")
+    p_osv = sp("osv", help="Query OSV vulnerability database")
     p_osv.add_argument("ecosystem", help="Ecosystem: npm, PyPI, crates.io, Go, Maven, NuGet")
     p_osv.add_argument("package", help="Package name")
     p_osv.add_argument("version", nargs="?", default=None, help="Optional exact version")
 
-    p_eol = sub.add_parser("eol", help="Query endoflife.date release cycles")
+    p_eol = sp("eol", help="Query endoflife.date release cycles")
     p_eol.add_argument("product", help="Product slug (e.g. python, nodejs, postgresql)")
 
-    p_mcp = sub.add_parser("mcp", help="Search Official MCP Registry")
+    p_mcp = sp("mcp", help="Search Official MCP Registry")
     p_mcp.add_argument("query", help="Search keyword")
 
-    p_hn = sub.add_parser("hn", help="Search Hacker News via Algolia API (Tier 4)")
+    p_hn = sp("hn", help="Search Hacker News via Algolia API (Tier 4)")
     p_hn.add_argument("query", help="Search keyword")
 
     return parser
@@ -778,7 +790,8 @@ def main(argv: list[str] | None = None) -> int:
         print(render_markdown(result))
     else:
         print(json.dumps(result, indent=2, ensure_ascii=False))
-    return 0
+    # Fail closed: a failed primary lookup must not look like success to a script/CI.
+    return 1 if result.get("lookup_failed") else 0
 
 
 if __name__ == "__main__":
