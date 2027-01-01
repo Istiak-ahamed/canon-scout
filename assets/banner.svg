@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">canon-scout</title>
+  <desc id="d">canon-scout gives coding agents live answers from official registries, each with a source, a fetch time and a status.</desc>
+  <rect width="1280" height="440" rx="20" fill="#0A1122"/>
+  <rect x="1" y="1" width="1278" height="438" rx="19" fill="none" stroke="#22304C" stroke-width="2"/>
+
+  <g transform="translate(64 80)" fill="none" stroke="#3FB6F2" stroke-width="3">
+    <circle cx="40" cy="40" r="31"/><circle cx="40" cy="40" r="17"/>
+    <path d="M40 1l4 8h-8zM40 79l4-8h-8zM1 40l8-4v8zM79 40l-8-4v8z" fill="#3FB6F2" stroke="none"/>
+    <path d="M33 41l7 7 20-20" stroke="#14BE8A" stroke-width="5"/>
+  </g>
+  <text x="64" y="232" font-size="60" font-weight="700" letter-spacing="-1.500" fill="#F2F6FC">canon-scout</text>
+  <text x="64" y="282" font-size="25" fill="#B4C0D4">Your coding agent checks the</text>
+  <text x="64" y="316" font-size="25" fill="#B4C0D4">official source before it answers.</text>
+  <text x="64" y="366" font-size="19" fill="#8593AC">Claude Code, Codex CLI and Antigravity</text>
+
+  <rect x="560" y="64" width="656" height="312" rx="16" fill="#0F1930" stroke="#22304C" stroke-width="2"/>
+  <g font-size="19">
+    <g fill="#8593AC"><text x="592" y="108">Checked 1 Jan 2027</text><text x="846" y="108">Answer</text><text x="1060" y="108">Status</text></g>
+    <path d="M592 128H1184M592 210H1184M592 292H1184" stroke="#22304C" stroke-width="2"/>
+    <g fill="#F2F6FC" font-size="21">
+      <text x="592" y="166">Latest React</text><text x="846" y="166">19.3.1</text>
+      <text x="592" y="248">lodash 4.17.20</text><text x="846" y="248">4 advisories</text>
+      <text x="592" y="330">Python 3.11 support</text><text x="846" y="330">to 31 Oct 2027</text>
+    </g>
+    <g fill="#8593AC" font-size="16"><text x="592" y="192">registry.npmjs.org</text><text x="592" y="274">osv.dev</text><text x="592" y="356">endoflife.date</text></g>
+    <g fill="#103B38"><rect x="1060" y="146" width="112" height="36" rx="18"/><rect x="1060" y="228" width="112" height="36" rx="18"/><rect x="1060" y="310" width="112" height="36" rx="18"/></g>
+    <g fill="#3BE0AC" font-size="17" text-anchor="middle"><text x="1116" y="170">verified</text><text x="1116" y="252">verified</text><text x="1116" y="334">verified</text></g>
+  </g>
+</svg>
