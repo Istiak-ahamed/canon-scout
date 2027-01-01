@@ -9,6 +9,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Fixed
+- **Local sources lost on update (`install.sh`):** Re-running the installer over a copied install with `--force` deleted `references/sources.local.md`, which holds the sources learned on that machine. The file is now kept.
 - **False "0 advisories" for unknown packages (`scout_fetch.py osv`):** OSV returns an empty result for package names it does not know, so a typo was reported as `0` advisories with `status: verified`. A zero result is now confirmed against deps.dev (or Packagist) first and is reported as `unverified` with exit code `1` if the package cannot be found.
 
 ## [0.1.1] - 2027-01-01

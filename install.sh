@@ -124,6 +124,13 @@ install_item() {
     return 0
   fi
 
+  # A copied install holds the user's own sources. They exist nowhere else, so carry them over.
+  local overlay="references/sources.local.md"
+  local saved=""
+  if [[ "$is_dir" == "true" && ! -L "$dest" && -f "${dest}/${overlay}" ]]; then
+    saved="$(cat "${dest}/${overlay}")"
+  fi
+
   mkdir -p "$(dirname "$dest")"
   if [[ -e "$dest" || -L "$dest" ]]; then
     rm -rf "$dest"
@@ -131,11 +138,21 @@ install_item() {
 
   if [[ "$MODE" == "symlink" ]]; then
     ln -s "$src" "$dest"
+    if [[ -n "$saved" && -e "${src}/${overlay}" ]]; then
+      # The link points at the clone, which already has local sources of its own.
+      printf '%s\n' "$saved" > "${dest}.sources.local.md"
+      echo "[note] Kept your earlier local sources in ${dest}.sources.local.md" >&2
+    elif [[ -n "$saved" ]]; then
+      printf '%s\n' "$saved" > "${src}/${overlay}"
+    fi
     echo "[ok] ${label} symlinked -> ${dest}"
   else
     if [[ "$is_dir" == "true" ]]; then
       cp -R "$src" "$dest"
-      rm -f "${dest}/references/sources.local.md"
+      rm -f "${dest}/${overlay}"
+      if [[ -n "$saved" ]]; then
+        printf '%s\n' "$saved" > "${dest}/${overlay}"
+      fi
     else
       cp "$src" "$dest"
     fi
