@@ -493,7 +493,7 @@ def fetch_github(repo: str, timeout: int) -> dict[str, Any]:
     }
 
 
-# OSV ecosystem -> deps.dev system, used to confirm that a package exists.
+# OSV ecosystem -> deps.dev system, used to confirm that a package and version exist.
 OSV_TO_DEPS_DEV = {
     "npm": "npm",
     "PyPI": "pypi",
@@ -504,21 +504,80 @@ OSV_TO_DEPS_DEV = {
     "RubyGems": "rubygems",
 }
 
+# Ecosystems where 1.0 and 1.0.0 name the same release. Go is here for its standard
+# library: deps.dev lists "go1.20" and OSV calls it 1.20.0.
+ZERO_PADDED_ECOSYSTEMS = {"PyPI", "NuGet", "RubyGems", "Packagist", "Go"}
 
-def package_missing_reason(osv_eco: str, package: str, timeout: int) -> str | None:
-    """Return None if the package is known to exist, else why that is not confirmed."""
+PEP440_VERSION = re.compile(
+    r"(?:(?P<epoch>\d+)!)?(?P<release>\d+(?:\.\d+)*)"
+    r"(?:[-_.]?(?P<pre>alpha|a|beta|b|preview|pre|c|rc)[-_.]?(?P<pre_n>\d*))?"
+    r"(?:-(?P<post_implicit>\d+)|[-_.]?(?P<post>post|rev|r)[-_.]?(?P<post_n>\d*))?"
+    r"(?:[-_.]?(?P<dev>dev)[-_.]?(?P<dev_n>\d*))?"
+)
+PEP440_PRE_ALIASES = {"alpha": "a", "beta": "b", "c": "rc", "pre": "rc", "preview": "rc"}
+
+
+def version_key(osv_eco: str, version: str) -> str:
+    """Spell a version one way, so equivalent forms compare equal within an ecosystem."""
+    text = version.strip().lower()
+    if osv_eco == "Maven":
+        # Maven coordinates are literal: 2.0 and 2.0.0 are different artifacts.
+        return text
+    # Build metadata, Go's "+incompatible" and PyPI local labels do not change the release.
+    text = re.sub(r"^(?:go|[v=]+)(?=\d)", "", text).split("+", 1)[0]
+    if osv_eco == "RubyGems":
+        # Gemfile.lock adds a platform: 1.13.0-x86_64-linux.
+        text = text.split("-", 1)[0]
+
+    if osv_eco == "PyPI":
+        match = PEP440_VERSION.fullmatch(text)
+        if match:
+            part = match.groupdict()
+            text = ".".join(str(int(n)) for n in part["release"].split("."))
+            if part["epoch"] and int(part["epoch"]):
+                text = f"{int(part['epoch'])}!{text}"
+            if part["pre"]:
+                text += f"-{PEP440_PRE_ALIASES.get(part['pre'], part['pre'])}{int(part['pre_n'] or 0)}"
+            if part["post"] or part["post_implicit"]:
+                text += f"-post{int(part['post_implicit'] or part['post_n'] or 0)}"
+            if part["dev"]:
+                text += f"-dev{int(part['dev_n'] or 0)}"
+
+    if osv_eco in ZERO_PADDED_ECOSYSTEMS:
+        text = re.sub(r"^(?:\d+!)?\d+(?:\.\d+)*", lambda m: re.sub(r"(?:\.0+)+$", "", m.group()), text)
+    return text
+
+
+def unconfirmed_reason(osv_eco: str, package: str, version: str | None, timeout: int) -> str | None:
+    """Return None if the package (and version, if given) is known to exist, else why not."""
     if osv_eco in OSV_TO_DEPS_DEV:
+        source = "deps.dev"
         encoded = urllib.parse.quote(package, safe="")
         url = f"https://api.deps.dev/v3/systems/{OSV_TO_DEPS_DEV[osv_eco]}/packages/{encoded}"
     elif osv_eco == "Packagist":
+        source = "Packagist"
         url = f"https://repo.packagist.org/p2/{urllib.parse.quote(package, safe='/')}.json"
     else:
         return f"no package-existence check is available for ecosystem '{osv_eco}'"
 
-    _, err = http_json(url, timeout=timeout)
+    data, err = http_json(url, timeout=timeout)
     if err and err.startswith("HTTP 404"):
         return f"package not found ({err}); check the spelling"
-    return err
+    if err or not version:
+        return err
+
+    data = data if isinstance(data, dict) else {}
+    if osv_eco == "Packagist":
+        releases = [r for group in (data.get("packages") or {}).values() for r in group]
+    else:
+        releases = [r.get("versionKey") or {} for r in data.get("versions") or []]
+    listed = [str(r["version"]) for r in releases if r.get("version")]
+    if version_key(osv_eco, version) in {version_key(osv_eco, v) for v in listed}:
+        return None
+    return (
+        f"version {sanitize_text(version, 60)} is not among the {len(listed)} versions {source} lists; "
+        "check the spelling, or it may be too new to be listed"
+    )
 
 
 def fetch_osv(ecosystem: str, package: str, version: str | None, timeout: int) -> dict[str, Any]:
@@ -550,15 +609,15 @@ def fetch_osv(ecosystem: str, package: str, version: str | None, timeout: int) -
     vulns = data.get("vulns") or []
     target = f"{osv_eco}:{package}" + (f"@{version}" if version else "")
     if not vulns:
-        # OSV answers "no advisories" for names it has never heard of, so a typo would
-        # read as a clean bill of health.
-        reason = package_missing_reason(osv_eco, package, timeout)
+        # OSV answers "no advisories" for names and versions it has never heard of, so a
+        # typo would read as a clean bill of health.
+        reason = unconfirmed_reason(osv_eco, package, version, timeout)
         if reason:
             return make_unverified(
                 f"OSV advisories for {target}",
                 url,
                 "Tier 1",
-                f"OSV returned 0 advisories, but the package could not be confirmed to exist: {reason}",
+                f"OSV returned 0 advisories, but this could not be confirmed to exist: {reason}",
             )
     vuln_ids = [
         {
