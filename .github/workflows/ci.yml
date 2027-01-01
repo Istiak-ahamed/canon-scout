@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run offline unit tests
+        run: python -m unittest discover -v tests
+
+      - name: Syntax-check scout_fetch.py
+        run: python -m py_compile skills/canon-scout/scripts/scout_fetch.py
+
+      - name: Syntax-check install.sh
+        run: bash -n install.sh
+
+      - name: Validate SKILL.md frontmatter, line count, JSON manifests & links
+        run: |
+          python - <<'EOF'
+          import json, pathlib, re
+
+          root = pathlib.Path(".")
+          skill_md = root / "skills" / "canon-scout" / "SKILL.md"
+          text = skill_md.read_text(encoding="utf-8")
+          lines = text.splitlines()
+          assert len(lines) < 500, f"SKILL.md too long: {len(lines)} lines"
+
+          m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
+          assert m, "Missing YAML frontmatter in SKILL.md"
+          assert "name: canon-scout" in m.group(1), "Missing name: canon-scout"
+          assert "description:" in m.group(1), "Missing description in frontmatter"
+
+          for jf in [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]:
+              json.loads((root / jf).read_text(encoding="utf-8"))
+
+          for md in [skill_md, root / "README.md", root / "CONTRIBUTING.md"]:
+              content = md.read_text(encoding="utf-8")
+              for rel in re.findall(r"\[[^\]]+\]\((\./[^)#]+)", content):
+                  target = (md.parent / rel).resolve()
+                  assert target.exists(), f"Broken link in {md}: {rel}"
+
+          print(f"All checks passed (SKILL.md: {len(lines)} lines)")
+          EOF

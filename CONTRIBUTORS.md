@@ -6,7 +6,7 @@ Thank you to everyone who helps keep `canon-scout` sharp, accurate, and free of 
 - **Istiak Ahamed** ([@istiak-ahamed](https://github.com/istiak-ahamed)) — Creator & maintainer
 
 ## Community Contributors
-- **Bhawesh Tibrewal** ([@bhaweshtibrewal](https://github.com/bhaweshtibrewal)) — CLI robustness fixes in `scout_fetch.py` (PR #1: subcommand `--format`/`--timeout` support, `github <owner/repo>` validation, fail-closed exit codes)
+- **Bhawesh Tibrewal** ([@bhaweshtibrewal](https://github.com/bhaweshtibrewal)) — CLI robustness fixes (PR #1), OSV package-existence confirmation + offline unit test suite (PR #2), and README SVG banner/layout polish (PR #3)
 
 ---
 

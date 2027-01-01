@@ -209,7 +209,7 @@ canon-scout/
 Thanks to everyone helping keep `canon-scout` accurate and up to date:
 
 - [@istiak-ahamed](https://github.com/istiak-ahamed) — Creator & maintainer
-- [@bhaweshtibrewal](https://github.com/bhaweshtibrewal) — CLI robustness fixes (`scout_fetch.py`, PR #1)
+- [@bhaweshtibrewal](https://github.com/bhaweshtibrewal) — CLI robustness, OSV package-existence checks + tests, and README banner/layout (PRs #1, #2, #3)
 
 See [CONTRIBUTORS.md](./CONTRIBUTORS.md) and [CONTRIBUTING.md](./CONTRIBUTING.md) to add a source or flag a dead API.
 
